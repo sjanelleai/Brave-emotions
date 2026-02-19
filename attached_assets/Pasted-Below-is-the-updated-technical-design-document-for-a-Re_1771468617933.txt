@@ -1,0 +1,422 @@
+Below is the updated technical design document for a Replit-first MVP (iPad-friendly, offline-ish, fast to iterate). I’m assuming you’ll build a React + TypeScript web app in Replit and share a URL to run on the iPad in Safari.
+
+⸻
+
+BRAVE PRACTICE (Replit MVP)
+
+Technical Design Document — v0.2 (Replit)
+
+1) Executive Summary
+
+Brave Practice is a calm, structured emotional training app for kids ages 5–9 that helps them build:
+	•	Self-regulation (calm body first)
+	•	Assertive communication (brave scripts)
+	•	Conflict navigation (choose brave responses)
+	•	Confidence through rehearsal (identity-based growth)
+
+This MVP is built for practice (when calm), not for “in the moment” conflict resolution. It’s designed to be engaging through mastery, not dopamine rewards.
+
+North Star: child initiates calm assertiveness in real moments without adult prompting.
+
+⸻
+
+2) Replit Approach
+
+Why Replit
+	•	Fast iteration + instant hosting
+	•	Easy sharing to iPad via URL
+	•	Zero app store friction
+	•	Great for parent/child prototype cycles
+
+Platform
+	•	React + TypeScript + Vite (recommended)
+	•	No backend for MVP
+	•	LocalStorage for progress
+
+Optional later:
+	•	Add a simple Express/Node API (still hosted in Replit) if you want multi-user or persistence.
+
+⸻
+
+3) MVP Scope (Replit)
+
+Included
+	•	Practice Mode (scenario → choice → explanation)
+	•	Calm Tool (3 breaths)
+	•	Brave Voice Recorder (record/playback)
+	•	Identity Progression (Beginner → Steady → Brave → Leader)
+	•	Local persistence (LocalStorage)
+	•	“Parent Mode” (simple hidden toggle to reset data and view counts)
+
+Excluded (MVP)
+	•	Logins / accounts
+	•	Cloud storage
+	•	Notifications
+	•	Analytics
+	•	Social features
+	•	Classroom dashboards
+
+⸻
+
+4) Core Weekly Practice Flow (5–8 min)
+	1.	Home → Train
+	2.	Scenario card (1) → choose response
+	3.	Immediate feedback (why brave works)
+	4.	Calm tool (3 breaths)
+	5.	Voice practice (record + playback script)
+	6.	Session complete → encouragement
+	7.	Update identity level
+
+⸻
+
+5) Functional Requirements + Acceptance Criteria
+
+Epic 1: Scenario Practice Engine
+
+Goal: teach “brave choice patterns” with short role play.
+
+Acceptance Criteria
+	•	Scenario displayed with < 12 words where possible
+	•	3 options: passive / aggressive / brave
+	•	After selection: explanation shown
+	•	“Next” button advances the flow
+	•	Works on iPad Safari
+
+⸻
+
+Epic 2: Calm Tool
+
+Goal: shift nervous system before speaking.
+
+Acceptance Criteria
+	•	3-breath animation (expanding circle)
+	•	Optional voice guidance
+	•	Total time ≤ 30 seconds
+	•	Skip button available
+	•	No external libraries required
+
+⸻
+
+Epic 3: Brave Voice Recorder
+
+Goal: identity + confidence via hearing their own strong voice.
+
+Acceptance Criteria
+	•	Tap to record, tap to stop
+	•	Playback button
+	•	Uses browser MediaRecorder
+	•	Stores only in-memory (MVP) OR in LocalStorage as base64 (optional, but be careful with size)
+	•	Clear error handling when mic permission denied
+
+Note: On iPad Safari, MediaRecorder support is generally good on modern iOS, but it can be finicky. MVP should gracefully fall back: “Practice by repeating out loud with Dad.”
+
+⸻
+
+Epic 4: Identity Progression
+
+Goal: mastery-based engagement, not points.
+
+Acceptance Criteria
+	•	Progress increments on completed session
+	•	Level updates every 4 sessions
+	•	Shows calm “badge” screen when level changes
+	•	No streaks / no leaderboards / no “daily” pressure
+
+⸻
+
+Epic 5: Parent Mode (Light)
+
+Goal: allow resets and minimal insight.
+
+Acceptance Criteria
+	•	Hidden gesture (e.g., long press title 3 seconds)
+	•	Shows:
+	•	sessions completed
+	•	current level
+	•	reset button
+	•	No conflict logs that could shame a child
+
+⸻
+
+6) Data Model (Local Only)
+
+export type ResponseType = "passive" | "aggressive" | "brave";
+
+export type Session = {
+  id: string;
+  dateISO: string;
+  scenarioId: string;
+  responseChosen: ResponseType;
+};
+
+export type Progress = {
+  sessionsCompleted: number;
+  level: "Beginner" | "Steady" | "Brave" | "Leader";
+};
+
+Storage keys:
+	•	bp_sessions_v1
+	•	bp_progress_v1
+
+⸻
+
+7) Replit Project Setup (Exact Steps)
+	1.	Create a new Replit
+
+	•	Template: Vite + React + TypeScript
+
+	2.	Install dependencies (if not included)
+
+	•	None required for MVP
+
+	3.	Add files:
+
+	•	/src/data/scenarios.ts
+	•	/src/lib/storage.ts
+	•	/src/components/*
+
+	4.	Run
+
+	•	npm run dev (Replit will expose a webview URL)
+
+	5.	Open on iPad
+
+	•	Paste Replit URL in Safari
+	•	“Add to Home Screen” for an app-like feel
+
+⸻
+
+8) Folder Structure
+
+/src
+  /components
+    Home.tsx
+    TrainFlow.tsx
+    ScenarioCard.tsx
+    FeedbackCard.tsx
+    CalmBreathing.tsx
+    VoicePractice.tsx
+    ProgressBadge.tsx
+    ParentMode.tsx
+  /data
+    scenarios.ts
+  /lib
+    storage.ts
+    levels.ts
+  App.tsx
+  main.tsx
+
+
+⸻
+
+9) Scenario Content (MVP Seed)
+
+/src/data/scenarios.ts
+
+export const scenarios = [
+  {
+    id: "controller_grab",
+    text: "Someone grabs your toy.",
+    options: [
+      { type: "passive", text: "Okay… fine." },
+      { type: "aggressive", text: "GIVE IT BACK!" },
+      { type: "brave", text: "I was using that. Please stop." }
+    ],
+    whyBrave:
+      "Brave words are calm and clear. They help people listen."
+  },
+  {
+    id: "name_calling",
+    text: "Someone calls you a name.",
+    options: [
+      { type: "passive", text: "…(stay quiet)" },
+      { type: "aggressive", text: "You’re mean!" },
+      { type: "brave", text: "Don’t call me that. Stop." }
+    ],
+    whyBrave:
+      "You set a boundary without being mean back."
+  }
+];
+
+
+⸻
+
+10) Key Components (Code)
+
+LocalStorage helpers — /src/lib/storage.ts
+
+export function loadJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveJSON<T>(key: string, value: T) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+Level logic — /src/lib/levels.ts
+
+export function computeLevel(sessionsCompleted: number) {
+  if (sessionsCompleted >= 12) return "Leader";
+  if (sessionsCompleted >= 8) return "Brave";
+  if (sessionsCompleted >= 4) return "Steady";
+  return "Beginner";
+}
+
+Train Flow skeleton — /src/components/TrainFlow.tsx
+
+import { useMemo, useState } from "react";
+import { scenarios } from "../data/scenarios";
+import { loadJSON, saveJSON } from "../lib/storage";
+import { computeLevel } from "../lib/levels";
+
+const SESSIONS_KEY = "bp_sessions_v1";
+const PROGRESS_KEY = "bp_progress_v1";
+
+export default function TrainFlow({ onDone }: { onDone: () => void }) {
+  const [step, setStep] = useState<"scenario" | "calm" | "voice" | "complete">("scenario");
+  const [scenarioIndex] = useState(0); // MVP: always first scenario or rotate later
+  const scenario = scenarios[scenarioIndex];
+
+  const progress = useMemo(
+    () =>
+      loadJSON(PROGRESS_KEY, {
+        sessionsCompleted: 0,
+        level: "Beginner"
+      }),
+    []
+  );
+
+  const [choice, setChoice] = useState<"passive" | "aggressive" | "brave" | null>(null);
+
+  function handleScenarioChoice(t: "passive" | "aggressive" | "brave") {
+    setChoice(t);
+    // Always allow continue, but give stronger feedback if brave
+    setTimeout(() => setStep("calm"), 400);
+  }
+
+  function completeSession() {
+    const sessions = loadJSON(SESSIONS_KEY, []);
+    sessions.push({
+      id: crypto.randomUUID(),
+      dateISO: new Date().toISOString(),
+      scenarioId: scenario.id,
+      responseChosen: choice ?? "brave"
+    });
+    saveJSON(SESSIONS_KEY, sessions);
+
+    const newCount = progress.sessionsCompleted + 1;
+    const newLevel = computeLevel(newCount);
+
+    saveJSON(PROGRESS_KEY, { sessionsCompleted: newCount, level: newLevel });
+    setStep("complete");
+  }
+
+  return (
+    <div style={{ maxWidth: 520, margin: "0 auto", padding: 16, textAlign: "center" }}>
+      {step === "scenario" && (
+        <>
+          <h2>{scenario.text}</h2>
+          {scenario.options.map((o) => (
+            <button
+              key={o.type}
+              onClick={() => handleScenarioChoice(o.type as any)}
+              style={{ display: "block", width: "100%", padding: 16, marginTop: 10, fontSize: 18 }}
+            >
+              {o.text}
+            </button>
+          ))}
+          <p style={{ marginTop: 14, opacity: 0.8 }}>
+            Tip: Brave words are calm + clear.
+          </p>
+        </>
+      )}
+
+      {step === "calm" && (
+        <>
+          <h2>3 Calm Breaths</h2>
+          <p style={{ opacity: 0.85 }}>Breathe in… out… (3 times)</p>
+          <button onClick={() => setStep("voice")} style={{ padding: 14, fontSize: 18, marginTop: 18 }}>
+            Next
+          </button>
+          <button onClick={() => setStep("voice")} style={{ padding: 10, marginTop: 10, opacity: 0.7 }}>
+            Skip
+          </button>
+        </>
+      )}
+
+      {step === "voice" && (
+        <>
+          <h2>Say Your Brave Words</h2>
+          <p style={{ fontSize: 20 }}><b>{scenario.options.find(o => o.type === "brave")?.text}</b></p>
+          {/* MVP: record later; start with “repeat out loud” */}
+          <button onClick={completeSession} style={{ padding: 14, fontSize: 18, marginTop: 18 }}>
+            I Practiced!
+          </button>
+        </>
+      )}
+
+      {step === "complete" && (
+        <>
+          <h2>Nice work.</h2>
+          <p>You trained your brave voice.</p>
+          <button onClick={onDone} style={{ padding: 14, fontSize: 18, marginTop: 18 }}>
+            Back Home
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+Important MVP call: In Replit v1, I recommend you start without audio recording and just do “repeat out loud.” Then add MediaRecorder in v1.1 once the flow is proven and iPad mic permission behavior is validated.
+
+⸻
+
+11) MediaRecorder (Optional v1.1 Add)
+
+If you want the recorder next, I’ll provide a hardened component with:
+	•	permission request
+	•	iOS fallback
+	•	safe UI states
+…but I’d ship the “repeat out loud” version first.
+
+⸻
+
+12) Testing Plan (With Your Boys)
+
+MVP success in 2 weeks if:
+	•	They voluntarily do practice once a week
+	•	They can repeat one brave script
+	•	You witness one real-world use (even imperfect)
+
+⸻
+
+13) Deployment (Replit)
+	•	Use Replit hosting URL
+	•	“Add to Home Screen” on iPad
+	•	Keep version notes in a simple CHANGELOG.md
+
+⸻
+
+Recommendation (Best for Kids)
+
+For your goal (“practice, engaging, confidence-building”):
+	•	Mastery-driven identity progression
+	•	Short rehearsal scenarios
+	•	Calm first
+	•	Repeat out loud (voice feature later)
+
+This protects them from screen-dopamine traps while still making it something they’ll want to revisit because it makes them feel stronger.
+
+⸻
+
+If you want, I can also create:
+	•	A starter Replit README with exact buttons to click
+	•	A full scenario pack (30 scenarios) tuned for sibling conflict + school situations
+	•	A simple “Parent script” for how you introduce it so it feels like a dojo, not discipline
