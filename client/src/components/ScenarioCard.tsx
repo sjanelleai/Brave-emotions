@@ -68,7 +68,6 @@ export default function ScenarioCard({
                 } ${isSelected ? "ring-2" : ""}`}
                 style={isSelected ? { 
                   borderColor: config.color,
-                  ringColor: config.color,
                   boxShadow: `0 0 0 2px ${config.color}30`
                 } : {}}
                 onClick={() => handleSelect(option.type)}
