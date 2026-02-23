@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +14,15 @@ const levelIcons: Record<LevelName, typeof Shield> = {
   Leader: Crown,
 };
 
+const encouragements = [
+  "You practiced brave words.",
+  "Strong and calm is real power.",
+  "That was clear and kind.",
+  "You're training your voice.",
+  "Every practice makes you braver.",
+  "Calm courage builds trust.",
+];
+
 export default function SessionComplete({
   sessionsCompleted,
   currentLevel,
@@ -27,6 +37,10 @@ export default function SessionComplete({
   const leveledUp = currentLevel !== previousLevel;
   const LevelIcon = levelIcons[currentLevel];
   const config = levelConfig[currentLevel];
+
+  const encouragement = useMemo(() => {
+    return encouragements[Math.floor(Math.random() * encouragements.length)];
+  }, []);
 
   return (
     <motion.div
@@ -97,8 +111,8 @@ export default function SessionComplete({
 
           <div>
             <h2 className="text-2xl font-bold" data-testid="text-session-done">Nice work!</h2>
-            <p className="text-muted-foreground text-sm mt-1">
-              You trained your brave voice today.
+            <p className="text-muted-foreground text-sm mt-1" data-testid="text-encouragement">
+              {encouragement}
             </p>
           </div>
         </>
@@ -117,10 +131,6 @@ export default function SessionComplete({
           </div>
         </CardContent>
       </Card>
-
-      <p className="text-sm text-muted-foreground max-w-xs italic">
-        "Being brave doesn't mean you're never scared. It means you do the right thing even when it's hard."
-      </p>
 
       <Button
         onClick={onGoHome}

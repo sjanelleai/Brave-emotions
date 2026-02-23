@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Home from "@/components/Home";
-import TrainFlow from "@/components/TrainFlow";
+import PracticeFlow from "@/components/PracticeFlow";
 import ParentMode from "@/components/ParentMode";
 
-type AppView = "home" | "train" | "parent";
+type AppView = "home" | "practice" | "parent";
 
 export default function HomePage() {
   const [view, setView] = useState<AppView>("home");
@@ -21,21 +21,21 @@ export default function HomePage() {
             transition={{ duration: 0.3 }}
           >
             <Home
-              onStartTrain={() => setView("train")}
+              onStartTrain={() => setView("practice")}
               onOpenParent={() => setView("parent")}
             />
           </motion.div>
         )}
 
-        {view === "train" && (
+        {view === "practice" && (
           <motion.div
-            key="train"
+            key="practice"
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }}
             transition={{ duration: 0.3 }}
           >
-            <TrainFlow onDone={() => setView("home")} />
+            <PracticeFlow onDone={() => setView("home")} />
           </motion.div>
         )}
 

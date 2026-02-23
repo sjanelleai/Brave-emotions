@@ -4,16 +4,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, XCircle, AlertTriangle, Lightbulb } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { Scenario, ScenarioOption } from "@/data/scenarios";
-import type { ResponseType } from "@/lib/storage";
+import type { Scenario } from "@/data/scenarios";
+import type { ResponseType } from "@/data/scenarios";
 
-const responseConfig: Record<ResponseType, { label: string; color: string; darkColor: string; icon: typeof CheckCircle }> = {
-  passive: { label: "Too Quiet", color: "hsl(38, 75%, 55%)", darkColor: "hsl(38, 75%, 25%)", icon: AlertTriangle },
-  aggressive: { label: "Too Loud", color: "hsl(0, 65%, 48%)", darkColor: "hsl(0, 65%, 28%)", icon: XCircle },
-  brave: { label: "Brave", color: "hsl(174, 58%, 39%)", darkColor: "hsl(174, 58%, 20%)", icon: CheckCircle },
+const responseConfig: Record<ResponseType, { label: string; color: string; icon: typeof CheckCircle }> = {
+  passive: { label: "Too Quiet", color: "hsl(38, 75%, 55%)", icon: AlertTriangle },
+  aggressive: { label: "Too Loud", color: "hsl(0, 65%, 48%)", icon: XCircle },
+  brave: { label: "Brave", color: "hsl(174, 58%, 39%)", icon: CheckCircle },
 };
 
-export default function ScenarioCard({
+export default function ResponseSelect({
   scenario,
   onChoice,
 }: {
@@ -44,31 +44,27 @@ export default function ScenarioCard({
       className="w-full max-w-md mx-auto"
     >
       <div className="text-center mb-6">
-        <Badge variant="outline" className="mb-4 text-xs" data-testid="badge-scenario-label">
-          What would you do?
+        <Badge variant="outline" className="mb-4 text-xs" data-testid="badge-response-label">
+          What would you say?
         </Badge>
-        <h2 className="text-2xl font-bold mb-2" data-testid="text-scenario-question">{scenario.text}</h2>
-        <p className="text-sm text-muted-foreground" data-testid="text-scenario-context">{scenario.context}</p>
+        <h2 className="text-xl font-bold" data-testid="text-scenario-prompt">{scenario.prompt}</h2>
       </div>
 
       <div className="flex flex-col gap-3 mb-6">
-        {scenario.options.map((option: ScenarioOption) => {
+        {scenario.options.map((option) => {
           const config = responseConfig[option.type];
           const isSelected = selected === option.type;
           const isDisabled = selected !== null && !isSelected;
 
           return (
-            <motion.div
-              key={option.type}
-              whileTap={!selected ? { scale: 0.98 } : {}}
-            >
+            <motion.div key={option.type} whileTap={!selected ? { scale: 0.98 } : {}}>
               <Card
                 className={`cursor-pointer transition-all duration-300 ${
                   isDisabled ? "opacity-40" : ""
                 } ${isSelected ? "ring-2" : ""}`}
-                style={isSelected ? { 
+                style={isSelected ? {
                   borderColor: config.color,
-                  boxShadow: `0 0 0 2px ${config.color}30`
+                  boxShadow: `0 0 0 2px ${config.color}30`,
                 } : {}}
                 onClick={() => handleSelect(option.type)}
                 data-testid={`card-option-${option.type}`}
@@ -80,13 +76,12 @@ export default function ScenarioCard({
                       animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 400, damping: 15 }}
                     >
-                      <config.icon
-                        className="w-6 h-6 shrink-0"
-                        style={{ color: config.color }}
-                      />
+                      <config.icon className="w-6 h-6 shrink-0" style={{ color: config.color }} />
                     </motion.div>
                   )}
-                  <span className="text-base font-medium flex-1" data-testid={`text-option-${option.type}`}>{option.text}</span>
+                  <span className="text-base font-medium flex-1" data-testid={`text-option-${option.type}`}>
+                    {option.text}
+                  </span>
                   {isSelected && (
                     <Badge
                       variant="secondary"
@@ -131,7 +126,9 @@ export default function ScenarioCard({
                         {selected === "passive" ? "It's okay to speak up!" : "Let's try calmer words."}
                       </p>
                     )}
-                    <p className="text-sm text-muted-foreground mt-1" data-testid="text-why-brave">{scenario.whyBrave}</p>
+                    <p className="text-sm text-muted-foreground mt-1" data-testid="text-why-brave">
+                      {scenario.whyBrave}
+                    </p>
                   </div>
                 </div>
               </CardContent>
@@ -141,7 +138,7 @@ export default function ScenarioCard({
               onClick={handleContinue}
               className="w-full text-base"
               size="lg"
-              data-testid="button-continue-scenario"
+              data-testid="button-continue-response"
             >
               Continue
             </Button>

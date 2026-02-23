@@ -41,14 +41,15 @@ export default function CalmBreathing({ onDone }: { onDone: () => void }) {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -20 }}
         className="flex flex-col items-center justify-center gap-6 text-center w-full max-w-md mx-auto"
       >
         <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
           <Wind className="w-10 h-10 text-primary" />
         </div>
-        <h2 className="text-2xl font-bold">Time to Calm Down</h2>
+        <h2 className="text-2xl font-bold">3 Calm Breaths</h2>
         <p className="text-muted-foreground text-sm max-w-xs">
-          Let's take 3 slow breaths together. This helps your body feel calm before you use your brave voice.
+          Let's settle your body first. Calm breathing helps brave words come out clearly.
         </p>
         <div className="flex flex-col gap-3 w-full">
           <Button
@@ -91,7 +92,7 @@ export default function CalmBreathing({ onDone }: { onDone: () => void }) {
         </motion.div>
         <h2 className="text-2xl font-bold" data-testid="text-calm-complete">You feel calmer now.</h2>
         <p className="text-muted-foreground text-sm">
-          Your body is ready. Let's practice brave words.
+          Your body is ready. Let's practice.
         </p>
         <Button
           onClick={onDone}

@@ -3,8 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Shield, Sprout, TreePine, Crown, Play, BarChart3 } from "lucide-react";
-import { getProgress } from "@/lib/storage";
+import { Input } from "@/components/ui/input";
+import { Shield, Sprout, TreePine, Crown, Play, Users, UserPlus, Wind } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import type { BreathCadence } from "@/lib/storage";
+import { getProgress, getSettings, saveSettings } from "@/lib/storage";
 import { getSessionsForNextLevel, getNextLevel, levelConfig } from "@/lib/levels";
 import type { LevelName } from "@/lib/storage";
 
@@ -15,12 +18,20 @@ const levelIcons: Record<LevelName, typeof Shield> = {
   Leader: Crown,
 };
 
-export default function Home({ onStartTrain, onOpenParent }: { onStartTrain: () => void; onOpenParent: () => void }) {
+export default function Home({
+  onStartTrain,
+  onOpenParent,
+}: {
+  onStartTrain: () => void;
+  onOpenParent: () => void;
+}) {
   const [progress, setProgress] = useState(getProgress());
+  const [settings, setSettings] = useState(getSettings());
   const [longPressTimer, setLongPressTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setProgress(getProgress());
+    setSettings(getSettings());
   }, []);
 
   const LevelIcon = levelIcons[progress.level];
@@ -43,19 +54,44 @@ export default function Home({ onStartTrain, onOpenParent }: { onStartTrain: () 
     }
   }
 
+  function toggleSecondPlayer() {
+    const updated = { ...settings, secondPlayerEnabled: !settings.secondPlayerEnabled };
+    setSettings(updated);
+    saveSettings(updated);
+  }
+
+  function updatePlayerName(field: "player1Name" | "player2Name", value: string) {
+    const updated = { ...settings, [field]: value };
+    setSettings(updated);
+    saveSettings(updated);
+  }
+
+  function cycleBreathCadence() {
+    const order: BreathCadence[] = ["oncePerDay", "everySession", "random30", "manualOnly"];
+    const currentIndex = order.indexOf(settings.breathCadence);
+    const next = order[(currentIndex + 1) % order.length];
+    const updated = { ...settings, breathCadence: next };
+    setSettings(updated);
+    saveSettings(updated);
+  }
+
+  const breathLabels: Record<BreathCadence, string> = {
+    oncePerDay: "Once a day",
+    everySession: "Every session",
+    random30: "Sometimes",
+    manualOnly: "Manual only",
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6 select-none">
-      <div className="w-full max-w-md flex flex-col items-center gap-8">
+      <div className="w-full max-w-md flex flex-col items-center gap-6">
         <div className="flex flex-col items-center gap-2 text-center">
           <div
             className="relative w-24 h-24 rounded-full flex items-center justify-center mb-2"
             style={{ backgroundColor: config.color + "20" }}
             data-testid="icon-level-badge"
           >
-            <LevelIcon
-              className="w-12 h-12"
-              style={{ color: config.color }}
-            />
+            <LevelIcon className="w-12 h-12" style={{ color: config.color }} />
             <div
               className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
               style={{ backgroundColor: config.color }}
@@ -99,20 +135,91 @@ export default function Home({ onStartTrain, onOpenParent }: { onStartTrain: () 
           </CardContent>
         </Card>
 
+        <Card className="w-full">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Users className="w-5 h-5 text-muted-foreground" />
+                <span className="font-semibold text-sm">Second Player</span>
+              </div>
+              <Button
+                variant={settings.secondPlayerEnabled ? "default" : "outline"}
+                size="sm"
+                onClick={toggleSecondPlayer}
+                data-testid="button-toggle-second-player"
+              >
+                {settings.secondPlayerEnabled ? "On" : "Off"}
+              </Button>
+            </div>
+
+            <AnimatePresence>
+              {settings.secondPlayerEnabled && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="flex gap-3 mt-2">
+                    <div className="flex-1">
+                      <label className="text-xs text-muted-foreground mb-1 block">Player 1</label>
+                      <Input
+                        value={settings.player1Name}
+                        onChange={(e) => updatePlayerName("player1Name", e.target.value)}
+                        placeholder="Kid 1"
+                        className="text-sm"
+                        data-testid="input-player1-name"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <label className="text-xs text-muted-foreground mb-1 block">Player 2</label>
+                      <Input
+                        value={settings.player2Name}
+                        onChange={(e) => updatePlayerName("player2Name", e.target.value)}
+                        placeholder="Kid 2"
+                        className="text-sm"
+                        data-testid="input-player2-name"
+                      />
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </CardContent>
+        </Card>
+
+        <Card className="w-full">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Wind className="w-5 h-5 text-muted-foreground" />
+                <span className="font-semibold text-sm">Calm Breathing</span>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={cycleBreathCadence}
+                data-testid="button-breath-cadence"
+              >
+                {breathLabels[settings.breathCadence]}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
         <Button
           onClick={onStartTrain}
           className="w-full text-lg gap-3"
           size="lg"
-          data-testid="button-start-training"
+          data-testid="button-train"
         >
-          <Play className="w-6 h-6" />
-          Start Training
+          {settings.secondPlayerEnabled ? (
+            <UserPlus className="w-6 h-6" />
+          ) : (
+            <Play className="w-6 h-6" />
+          )}
+          Train
         </Button>
-
-        <div className="flex items-center gap-2 text-xs text-muted-foreground mt-4">
-          <BarChart3 className="w-4 h-4" />
-          <span>5-8 minute practice session</span>
-        </div>
       </div>
     </div>
   );
