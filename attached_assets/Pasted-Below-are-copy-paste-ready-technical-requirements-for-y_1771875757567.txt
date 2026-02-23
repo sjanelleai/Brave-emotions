@@ -1,0 +1,310 @@
+Below are copy/paste-ready technical requirements for your front-end dev to implement the “20 curated dual-role scenarios” MVP upgrade in your Replit React + TypeScript app.
+
+⸻
+
+Brave Practice — Scenario Pack v1 (2-Week Test)
+
+Front-End Technical Requirements
+
+Objective
+
+Add a curated Scenario Practice experience that works:
+	•	Individually (one child)
+	•	Together (two kids taking turns on the same device)
+
+Includes:
+	•	20 curated scenarios
+	•	A Role Toggle (Hurt / Powerful) per scenario
+	•	A Reflection step
+	•	A lightweight progress system
+	•	Fully offline, no Supabase required for this test
+
+⸻
+
+1) UX / Flow Requirements
+
+1.1 Entry Points
+
+Home screen must have two buttons:
+	•	Practice Solo
+	•	Practice Together
+
+Acceptance Criteria
+	•	Both routes accessible within 1 tap from home
+	•	Solo and Together share the same scenario engine but differ in “turn-taking” UI
+
+⸻
+
+1.2 Practice Flow (Both Modes)
+
+Flow steps:
+	1.	Scenario Screen
+	2.	Role Select Screen (or inline toggle)
+	3.	Choose a Response (3 options)
+	4.	Reflection Questions (3 questions)
+	5.	Completion Screen (encouragement + next)
+
+Acceptance Criteria
+	•	Each step is a separate “screen” state
+	•	Child can go “Back” one step
+	•	1 decision per screen (avoid clutter)
+	•	Text is big and readable on iPad
+
+⸻
+
+2) Solo Mode Requirements
+
+2.1 Solo Mode Behavior
+	•	One child completes 1 scenario session
+	•	Session completes when:
+	•	role is selected
+	•	response chosen
+	•	reflection step is acknowledged (doesn’t need typed answers for MVP)
+
+Acceptance Criteria
+	•	Session completion increments progress by 1
+	•	Stores session summary locally
+
+⸻
+
+3) Together Mode Requirements (Turn-Taking)
+
+3.1 Together Mode Setup
+
+When user taps Practice Together, show a setup screen:
+	•	Player 1 name (default “Kid 1”)
+	•	Player 2 name (default “Kid 2”)
+	•	Start button
+
+Acceptance Criteria
+	•	Names are optional
+	•	If blank, defaults used
+	•	Stored locally for next time
+
+⸻
+
+3.2 Turn Logic
+	•	Each scenario has two turns:
+	•	Turn 1: Player 1
+	•	Turn 2: Player 2
+	•	Each player selects their role and completes steps for that scenario.
+
+Acceptance Criteria
+	•	Clear “It’s [Name]’s turn” header
+	•	After Player 1 completes, app transitions to Player 2 with same scenario
+	•	After Player 2 completes, scenario session finishes and app moves to next scenario
+
+⸻
+
+4) Dual-Role Scenario Model
+
+4.1 Roles
+
+For every scenario, users must choose one role:
+	•	Hurt / Left Out
+	•	Powerful / In Charge
+
+Acceptance Criteria
+	•	Role selection required before response selection
+	•	Role impacts:
+	•	Reflection questions shown
+	•	“Brave response” framing shown
+
+⸻
+
+5) Content Requirements (20 Curated Scenarios)
+
+5.1 Scenario Data Shape
+
+Developer must implement scenarios as a static local array:
+
+export type Role = "hurt" | "powerful";
+export type ResponseType = "passive" | "aggressive" | "brave";
+
+export type ScenarioOption = {
+  type: ResponseType;
+  text: string; // <= 12–15 words
+};
+
+export type Scenario = {
+  id: string;
+  title: string; // short
+  prompt: string; // 1 sentence
+  options: ScenarioOption[]; // 3 options
+  whyBrave: string; // 1–2 sentences
+  reflections: {
+    hurt: string[]; // exactly 3 questions
+    powerful: string[]; // exactly 3 questions
+  };
+};
+
+Acceptance Criteria
+	•	Exactly 20 scenarios exist at /src/data/scenarios.ts
+	•	Each scenario has 3 response options and two sets of reflections (3 each)
+	•	Language is kid-friendly (5–9)
+
+⸻
+
+6) UI Requirements (Kid-first)
+
+6.1 Visual Guidelines
+	•	Large buttons (min height 56px)
+	•	Minimal text per screen
+	•	Calm, neutral design (no flashing, no timers)
+	•	High contrast for readability
+	•	iPad Safari support
+
+Acceptance Criteria
+	•	Works at iPad width without horizontal scrolling
+	•	Buttons reachable and spaced for small fingers
+	•	No “score” UI visible to child
+
+⸻
+
+7) Progress + Persistence Requirements (Local Only)
+
+7.1 Local Persistence Keys
+
+Use localStorage:
+	•	bp_progress_v2
+	•	bp_sessions_v2
+	•	bp_together_settings_v1
+
+7.2 Progress Model
+
+export type Progress = {
+  sessionsCompleted: number; // total across solo+together
+  level: "Beginner" | "Steady" | "Brave" | "Leader";
+};
+
+Level thresholds:
+	•	0–3 Beginner
+	•	4–7 Steady
+	•	8–11 Brave
+	•	12+ Leader
+
+Acceptance Criteria
+	•	Progress increments once per completed scenario (solo) OR once per completed shared scenario (together, after both turns)
+	•	Level computed from session count and saved
+
+⸻
+
+7.3 Session Logging
+
+export type SessionLog = {
+  id: string;
+  dateISO: string;
+  scenarioId: string;
+  mode: "solo" | "together";
+  turns: Array<{
+    player: "p1" | "p2";
+    name?: string;
+    role: Role;
+    responseChosen: ResponseType;
+  }>;
+};
+
+Acceptance Criteria
+	•	On completion, a log entry is saved locally
+	•	Logs can be cleared in Parent Mode
+
+⸻
+
+8) Parent Mode (Light Controls)
+
+8.1 Entry
+
+Hidden gesture:
+	•	Long press app title for 3 seconds (or triple-tap logo)
+
+8.2 Parent Mode Screen
+
+Show:
+	•	Sessions completed
+	•	Current level
+	•	Reset progress button
+	•	Clear session logs button
+
+Acceptance Criteria
+	•	Parent Mode is not easily accessible accidentally
+	•	Reset actions require confirmation dialog
+
+⸻
+
+9) Routing / Components
+
+9.1 Routes
+	•	/ Home
+	•	/solo
+	•	/together/setup
+	•	/together/play
+	•	(optional) /parent
+
+Acceptance Criteria
+	•	Routes work via Replit hosted URL
+	•	Direct refresh should not crash (use hash router if needed)
+
+⸻
+
+9.2 Components (Suggested)
+	•	Home.tsx
+	•	SoloPractice.tsx
+	•	TogetherSetup.tsx
+	•	TogetherPractice.tsx
+	•	ScenarioStep.tsx (shared)
+	•	RoleSelect.tsx
+	•	OptionsSelect.tsx
+	•	ReflectionStep.tsx
+	•	CompleteStep.tsx
+	•	ParentMode.tsx
+	•	storage.ts, levels.ts
+
+⸻
+
+10) “Engagement” Requirements (Non-gamified)
+
+10.1 Encouragement Copy
+
+After each session, show one of:
+	•	“You practiced brave words.”
+	•	“Strong and calm is real power.”
+	•	“That was clear and kind.”
+	•	“You’re training your voice.”
+
+Acceptance Criteria
+	•	Encouragement rotates randomly from a short local list
+	•	No points, coins, streaks, or daily pressure language
+
+⸻
+
+11) QA / Test Plan (2-Week Family Test)
+
+Developer must verify:
+	•	iPad Safari works end-to-end
+	•	Together mode turn-taking works cleanly
+	•	localStorage persistence works after refresh
+	•	Parent Mode reset works
+
+⸻
+
+12) Deliverables
+
+Developer delivers:
+	1.	Working Replit build with above features
+	2.	scenarios.ts populated with 20 scenarios
+	3.	README notes:
+	•	how to add/edit scenarios
+	•	where progress is stored
+	•	how to access Parent Mode
+
+⸻
+
+Optional (Nice-to-have, not required)
+	•	Add a “Swap Role” button after completion: “Now pretend you were the other kid.”
+	•	Add simple audio TTS for prompt text (only if easy; otherwise skip)
+
+⸻
+
+If you want, I can also generate the 20 scenarios in the exact JSON/TS format your dev needs.
+
+If you say “generate scenarios,” I’ll output a ready-to-paste scenarios.ts file with 20 dual-role scenarios tailored to sibling + school contexts.

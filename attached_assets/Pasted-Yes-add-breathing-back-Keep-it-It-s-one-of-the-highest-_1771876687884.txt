@@ -1,0 +1,221 @@
+Yes — add breathing back. Keep it. It’s one of the highest-leverage parts of this whole thing (it helps the nervous system settle so the “brave words” can actually happen).
+
+Your developer removed it because the v2 flow got longer, but we can reinsert it without making it daily and without bloating the UX.
+
+Below is the clean update you can paste to your developer as the revised requirement set.
+
+⸻
+
+Brave Practice v2.3 — Breathing Re-Added (Best-Practice Spec)
+
+Why breathing stays (product intent)
+
+Breathing is a co-regulation tool. For 5–9 year olds, “think + choose words” works much better after the body settles. The breathing step is not fluff — it’s the bridge between emotion and choice.
+
+⸻
+
+Design Decision
+
+Breathing is not removed. It becomes a lightweight, configurable step in the unified practice flow.
+
+Goals
+	•	Keep practice calm and empowering
+	•	Avoid making sessions feel long or repetitive
+	•	Let you use breathing when it’s useful (not forced every time)
+
+⸻
+
+1) Updated Unified Practice Flow (with breathing)
+
+Step 1 — Scenario
+
+Prompt → Start
+
+Step 2 — Turn (if 2 players)
+
+Who goes first?
+
+Step 3 — (Optional) Calm Breath
+
+Short 3-breath animation + “Skip” always available
+
+Step 4 — Role Select
+
+Hurt / Powerful
+
+Step 5 — Response Select
+
+Passive / Aggressive / Brave → WhyBrave overlay
+
+Step 6 — Reflection
+
+Role-based questions → “I thought about it”
+
+Step 7 — Turn Switch (if 2 players)
+
+Repeat Steps 3–6 for player 2
+
+Step 8 — Leadership Reflection (shared)
+
+One question → “We talked about it”
+
+Step 9 — Complete
+
+Encouragement + progress
+
+⸻
+
+2) When Breathing Appears (recommended logic)
+
+We want breathing to feel intentional, not “ugh, again.”
+
+Add a simple setting: breathCadence.
+
+Breath Cadence Options
+	1.	Every Session
+	2.	Once Per Day (recommended default)
+	3.	Random 30%
+	4.	Manual Button Only (“Calm First” button shown on Role screen)
+
+Recommendation for your 2-week test:
+✅ Once Per Day + always offer an optional “Calm First” button.
+
+Why: keeps it fresh, protects time, still trains regulation.
+
+⸻
+
+2.1 Once Per Day Definition
+
+Store lastBreathDateISO in localStorage. If day changes → show breathing on the next session.
+
+Acceptance Criteria
+	•	If breathCadence === "oncePerDay" and last breath date is not today → show breathing step
+	•	Otherwise skip automatically (but still allow “Calm First” button)
+
+⸻
+
+3) UI Placement Options (choose one)
+
+Option A (Best): Dedicated Breath Screen
+
+After “Who goes first” and before Role Select.
+	•	Big “3 Calm Breaths”
+	•	Animated circle
+	•	“Skip” + “Next”
+
+Option B: Embedded Mini Breath on Role Screen
+
+Small circle + “Take 3 breaths” button
+
+Less structured, but faster.
+
+Recommendation: Option A (kids respond better to clean “ritual steps”).
+
+⸻
+
+4) Technical Requirements (Developer)
+
+4.1 New Settings & Storage
+
+LocalStorage key: bp_settings_v1
+
+export type BreathCadence = "everySession" | "oncePerDay" | "random30" | "manualOnly";
+
+export type Settings = {
+  secondPlayerEnabled: boolean;
+  player1Name: string;
+  player2Name?: string;
+  breathCadence: BreathCadence;
+  lastBreathDateISO?: string; // YYYY-MM-DD
+};
+
+Default Settings
+	•	breathCadence: "oncePerDay"
+	•	secondPlayerEnabled: false
+	•	names default to “Kid 1” / “Kid 2”
+
+⸻
+
+4.2 Breath Step Component
+
+Reintroduce CalmBreathing.tsx (or BreathStep.tsx)
+
+Acceptance Criteria:
+	•	3-breath animation (simple timer + expanding circle)
+	•	total ≤ 25–30 seconds
+	•	Skip always available
+	•	Works on iPad Safari
+	•	No external API dependencies
+
+⸻
+
+4.3 Breath Display Logic
+
+Add a helper:
+
+function shouldShowBreath(settings: Settings): boolean
+
+Rules:
+	•	everySession → true
+	•	oncePerDay → true if lastBreathDateISO !== today
+	•	random30 → Math.random() < 0.3
+	•	manualOnly → false (but show “Calm First” button elsewhere)
+
+When breath completes (or user skips), if cadence is oncePerDay:
+	•	set lastBreathDateISO = today
+
+⸻
+
+4.4 Manual “Calm First” Button (always available)
+
+On Role Select screen (or before it), show a small secondary button:
+
+“Calm First (3 breaths)”
+
+Acceptance Criteria:
+	•	Works even when breath step is not scheduled
+	•	Does not affect session logging except optional field (see below)
+
+⸻
+
+5) Session Logging (optional field)
+
+Add this boolean:
+
+usedBreathing?: boolean;
+
+Set true when:
+	•	breath step shown and completed OR manual Calm First used
+
+Not required, but helpful for your review.
+
+⸻
+
+6) Update Developer’s Plan (delta)
+
+Your developer wrote:
+
+Remove CalmBreathing and VoicePractice (replaced by reflections)
+
+Update to:
+
+✅ Keep CalmBreathing as a configurable step
+✅ Remove VoicePractice for now (fine)
+✅ Reflections remain
+✅ Leadership reflection remains
+
+⸻
+
+7) Recommendation on “Voice Practice”
+
+For this 2-week test, I agree with your dev: skip voice recording for now. Keep it as “say it out loud” on the Brave option or Reflection screen. Voice recording is great, but it adds iPad permissions friction and is better as v2.5.
+
+⸻
+
+What to tell your developer (copy/paste)
+
+“Bring CalmBreathing back. Add it as an optional step controlled by settings (default: once per day). Also add a ‘Calm First’ manual button so we can do breathing anytime. Keep the rest of v2 flow the same.”
+
+⸻
+
+If you want, I can also write the exact shouldShowBreath() utility + a simple BreathStep.tsx component outline in React TS (kept minimal for Replit/iPad).
