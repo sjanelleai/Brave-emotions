@@ -198,7 +198,14 @@ export default function PracticeFlow({ onDone }: { onDone: () => void }) {
     ? ["scenario", "role", "response", "reflection", "role_p2", "response_p2", "reflection_p2", "leadership", "complete"]
     : ["scenario", "role", "response", "reflection", "leadership", "complete"];
 
-  const currentStepIndex = stepLabels.indexOf(step);
+  const dotStepMap: Partial<Record<FlowStep, FlowStep>> = {
+    turn_select: "scenario",
+    breathing: "scenario",
+    turn_switch: "reflection",
+    breathing_p2: "reflection",
+  };
+  const dotStep = dotStepMap[step] ?? step;
+  const currentStepIndex = stepLabels.indexOf(dotStep);
   const normalizedIndex = currentStepIndex >= 0 ? currentStepIndex : 0;
 
   return (

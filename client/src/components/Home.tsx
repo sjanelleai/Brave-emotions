@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +27,13 @@ export default function Home({
 }) {
   const [progress, setProgress] = useState(getProgress());
   const [settings, setSettings] = useState(getSettings());
-  const [longPressTimer, setLongPressTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimer.current) clearTimeout(longPressTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     setProgress(getProgress());
@@ -41,16 +47,15 @@ export default function Home({
   const progressPercent = Math.min((progress.sessionsCompleted / sessionsNeeded) * 100, 100);
 
   function handleTitlePointerDown() {
-    const timer = setTimeout(() => {
+    longPressTimer.current = setTimeout(() => {
       onOpenParent();
     }, 3000);
-    setLongPressTimer(timer);
   }
 
   function handleTitlePointerUp() {
-    if (longPressTimer) {
-      clearTimeout(longPressTimer);
-      setLongPressTimer(null);
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
     }
   }
 

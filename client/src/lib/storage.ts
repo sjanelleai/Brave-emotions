@@ -107,6 +107,10 @@ export function markBreathUsed(settings: Settings): Settings {
 export function resetAllData() {
   localStorage.removeItem(PROGRESS_KEY);
   localStorage.removeItem(SESSIONS_KEY);
+  const settings = getSettings();
+  if (settings.lastBreathDateISO) {
+    saveJSON(SETTINGS_KEY, { ...settings, lastBreathDateISO: undefined });
+  }
 }
 
 export function clearSessionLogs() {
